@@ -260,7 +260,8 @@ def annotate_gcs(cloud_event):
     )
     if src_bucket != input_bucket:
         logging.error(
-            f"{event_id}: Event bucket {src_bucket!r} does not match configured {INPUT_BUCKET_ENV} {input_bucket!r}."
+            f"{event_id}: Event bucket {src_bucket!r} does not match "
+            f"configured {INPUT_BUCKET_ENV} {input_bucket!r}."
         )
         return
     if not is_valid_gcs_object_name(image_file_name):
