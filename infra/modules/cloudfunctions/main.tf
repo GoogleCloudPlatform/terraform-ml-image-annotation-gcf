@@ -62,7 +62,6 @@ resource "google_project_iam_member" "gcf_sa_roles" {
     "roles/cloudfunctions.invoker",
     "roles/run.invoker",             # eventarc trigger
     "roles/eventarc.eventReceiver",  # receive events
-    "roles/storage.objectAdmin",     # R/W objects into GCS
     "roles/logging.logWriter",       # logging
     "roles/artifactregistry.reader", # function deployment
   ])
@@ -72,9 +71,23 @@ resource "google_project_iam_member" "gcf_sa_roles" {
   project = data.google_project.project.id
 }
 
+resource "google_storage_bucket_iam_member" "gcf_sa_input_bucket" {
+  bucket = var.input-bucket
+  role   = "roles/storage.objectViewer"
+  member = "serviceAccount:${google_service_account.gcf_sa.email}"
+}
+
+resource "google_storage_bucket_iam_member" "gcf_sa_annotations_bucket" {
+  bucket = var.annotations-bucket
+  role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:${google_service_account.gcf_sa.email}"
+}
+
 resource "time_sleep" "some_time_after_gcf_sa_roles" {
   depends_on = [
-    google_project_iam_member.gcf_sa_roles
+    google_project_iam_member.gcf_sa_roles,
+    google_storage_bucket_iam_member.gcf_sa_input_bucket,
+    google_storage_bucket_iam_member.gcf_sa_annotations_bucket,
   ]
   create_duration = "30s" # This might not be enough.
 }
